@@ -10,9 +10,13 @@ Tarayıcı eklentisi ile ekran görüntüsü alın: **tam sayfa**, **görünen a
 
 ## Projeden görüntüler
 
-| Popup (eklenti penceresi) | Önizleme sayfası |
-|---------------------------|------------------|
-| ![Popup](images/project-images/popup.png) | ![Önizleme](images/project-images/preview.png) |
+**Popup (eklenti penceresi)**
+
+![Popup](images/project-images/popup.png)
+
+**Önizleme sayfası**
+
+![Önizleme](images/project-images/preview.png)
 
 ---
 
