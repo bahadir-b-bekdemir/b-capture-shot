@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<!--
+  Önizleme sayfası: Yakalanan görüntü storage'dan (previewImage) yüklenir.
+  Özellikler: Resim kaydet, panoya kopyala, yazdır; kırpma overlay'i; çizim katmanı ve araçlar (kalem, silgi, ok, mozaik); undo/redo; tema. Arayüz Türkçe.
+  Script sırası: draw-registry → undo-redo → size-slider → border-radius → preview.js → pencil → eraser → arrow → mosaic → tool-buttons.
+-->
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ekran Görüntüsünü Kaydet - B Capture Shot</title>
+  <link rel="stylesheet" href="preview.css">
+</head>
+<body class="dark-mode">
+  <div class="app">
+    <header class="main-header">
+      <img src="../images/logo/b-capture-shot.png" alt="B Capture Shot" class="header-logo" width="28" height="28">
+      <h1 data-i18n="pageTitle">B - Capture Shot | Ekran Görüntüsünü Kaydet</h1>
+    </header>
+
+    <main class="content">
+      <section class="preview-area" aria-label="Önizleme">
+        <div class="preview-viewport" id="preview-viewport">
+          <div class="preview-zoom-pan" id="preview-zoom-pan">
+            <div class="preview-wrap" id="preview-wrap">
+              <img id="preview-img" src="" alt="Ekran görüntüsü önizlemesi" />
+              <div id="crop-overlay" class="crop-overlay hidden">
+                <div id="crop-selection" class="crop-selection"></div>
+                <p class="crop-hint" id="crop-hint" data-i18n="cropHint">Fareyle sürükleyerek alan seçin</p>
+              </div>
+              <div id="draw-overlay" class="draw-overlay" aria-hidden="true"></div>
+              <div id="watermark-preview-overlay" class="watermark-preview-overlay hidden" aria-hidden="true">
+                <canvas id="watermark-preview-canvas" class="watermark-preview-canvas" aria-hidden="true"></canvas>
+                <div id="watermark-preview-handle" class="watermark-preview-handle" title="Sürükleyerek konumlandırın"></div>
+              </div>
+              <div id="preview-placeholder" class="preview-placeholder" data-i18n="placeholderLoading">Yükleniyor…</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <h2 class="sidebar-title">
+          <span class="icon">⚙</span>
+          <span data-i18n="sidebarTitle">Eylemler</span>
+        </h2>
+        <div id="crop-actions" class="crop-actions hidden">
+          <button type="button" id="crop-apply" class="btn btn-primary" data-i18n="cropApply">Seçimi kırp</button>
+          <button type="button" id="crop-cancel" class="btn btn-secondary" data-i18n="cropCancel">Tamamını kullan</button>
+        </div>
+        <div class="actions" id="main-actions">
+          <div class="action-row">
+            <span class="action-label" data-i18n="saveImageLabel">Resim olarak Kaydet</span>
+            <button type="button" id="save-image" class="btn btn-secondary">
+              <img src="../images/icons/tam-sayfa.svg" alt="" class="btn-icon" width="16" height="16"> <span data-i18n="saveImageBtn">Resim olarak Kaydet</span>
+            </button>
+            <div class="save-format-block">
+              <div class="save-format-radios">
+                <label class="radio-label">
+                  <input type="radio" name="save-format" value="png" id="save-format-png" checked>
+                  <span>PNG</span>
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="save-format" value="jpeg" id="save-format-jpeg">
+                  <span>JPG</span>
+                </label>
+              </div>
+              <div id="save-format-jpeg-quality-wrap" class="save-format-jpeg-quality-row jpeg-quality-hidden" role="region" aria-label="JPEG kalitesi">
+                <span class="save-format-quality-label" data-i18n="qualityLabel">Kalite</span>
+                <input type="range" id="save-format-jpeg-quality" class="save-format-quality-slider" min="1" max="100" value="92" step="1" aria-label="JPEG kalitesi">
+                <span id="save-format-jpeg-quality-value" class="save-format-quality-value">92</span>
+              </div>
+            </div>
+            <span class="action-label" data-i18n="roundedCornersTitle">Görünüm</span>
+            <div class="action-option-box">
+              <label class="option-row option-row-checkbox" for="preview-rounded-corners">
+                <input type="checkbox" id="preview-rounded-corners" />
+                <span data-i18n="roundedCornersLabel">Köşeleri Yuvarla</span>
+              </label>
+            </div>
+            <div class="action-option-box action-option-box-watermark">
+              <label class="option-row option-row-checkbox" for="preview-watermark">
+                <input type="checkbox" id="preview-watermark" />
+                <span>Watermark</span>
+              </label>
+              <div id="watermark-input-box" class="watermark-input-inner hidden" aria-hidden="true">
+                <input type="text" id="watermark-text" maxlength="20" placeholder="Kelime (max 20) yaz ve ayarla" autocomplete="off" />
+                <div class="watermark-mode-row">
+                  <label class="watermark-radio-label">
+                    <input type="radio" name="watermark-mode" value="single" id="watermark-mode-single" checked />
+                    <span>Tek kelime</span>
+                  </label>
+                  <label class="watermark-radio-label">
+                    <input type="radio" name="watermark-mode" value="multiple" id="watermark-mode-multiple" />
+                    <span>Çoklu</span>
+                  </label>
+                </div>
+                <div class="watermark-size-row">
+                  <label for="watermark-size" class="watermark-size-label">Boyut</label>
+                  <input type="range" id="watermark-size" class="watermark-size-slider" min="10" max="72" value="24" step="2" aria-label="Watermark boyutu" />
+                  <span id="watermark-size-value" class="watermark-size-value">24</span>
+                </div>
+                <div class="watermark-size-row">
+                  <label for="watermark-angle" class="watermark-size-label">Açı</label>
+                  <input type="range" id="watermark-angle" class="watermark-size-slider" min="-180" max="180" value="-45" step="5" aria-label="Watermark dönüş açısı" />
+                  <span id="watermark-angle-value" class="watermark-size-value">-45°</span>
+                </div>
+                <div class="watermark-size-row">
+                  <label for="watermark-opacity" class="watermark-size-label">Saydamlık</label>
+                  <input type="range" id="watermark-opacity" class="watermark-size-slider" min="10" max="100" value="50" step="5" aria-label="Watermark saydamlığı" />
+                  <span id="watermark-opacity-value" class="watermark-size-value">50%</span>
+                </div>
+                <p class="watermark-hint" id="watermark-hint">Görselde sürükleyerek konumlandırın</p>
+                <div class="watermark-buttons">
+                  <button type="button" id="watermark-save-btn" class="btn btn-watermark">Kaydet</button>
+                  <button type="button" id="watermark-clear-btn" class="btn btn-watermark">Temizle</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="action-row">
+            <span class="action-label" data-i18n="copyLabel">Panoya kopyala</span>
+            <button type="button" id="copy-clipboard" class="btn btn-secondary">
+              <img src="../images/icons/copy.svg" alt="" class="btn-icon" width="16" height="16"> <span id="copy-clipboard-text" data-i18n="copyToClipboard">Panoya kopyala</span>
+            </button>
+          </div>
+          <div class="action-row">
+            <span class="action-label" data-i18n="printLabel">Yazdır</span>
+            <button type="button" id="print" class="btn btn-secondary">
+              <img src="../images/icons/print.svg" alt="" class="btn-icon" width="16" height="16"> <span data-i18n="printBtn">Yazdır</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="main-footer">
+      <div class="footer-icons">
+        <button type="button" id="footer-undo" class="footer-icon-btn" title="Geri Al" aria-label="Geri Al" disabled>
+          <img src="../images/icons/arrow-left.svg" alt="" width="20" height="20">
+        </button>
+        <button type="button" id="footer-redo" class="footer-icon-btn" title="İleri Al" aria-label="İleri Al" disabled>
+          <img src="../images/icons/arrow-right.svg" alt="" width="20" height="20">
+        </button>
+        <span class="footer-divider" role="presentation"></span>
+        <div class="footer-draw-color-wrap">
+          <button type="button" id="footer-draw-color" class="footer-draw-color-swatch" title="Çizim rengi" aria-label="Çizim rengi" aria-haspopup="true"></button>
+          <div id="footer-color-palette" class="footer-color-palette hidden" role="dialog" aria-label="Temel renkler"></div>
+        </div>
+        <button type="button" id="footer-pencil" class="footer-icon-btn" data-tool="pencil" title="Kalem" aria-label="Kalem">
+          <img src="../images/icons/pencil.svg" alt="" width="20" height="20">
+        </button>
+        <button type="button" id="footer-silgi" class="footer-icon-btn" data-tool="eraser" title="Silgi" aria-label="Silgi">
+          <img src="../images/icons/silgi.svg" alt="" width="20" height="20">
+        </button>
+        <div id="footer-size-slider-wrap" class="footer-size-slider-wrap hidden" aria-hidden="true">
+          <span class="footer-size-label" id="footer-size-value">2</span>
+          <input type="range" id="footer-size-slider" class="footer-size-slider" min="2" max="24" value="2" step="1" aria-label="Kalem / silgi boyutu">
+        </div>
+        <button type="button" id="footer-ok" class="footer-icon-btn" data-tool="arrow" title="Ok" aria-label="Ok">
+          <img src="../images/icons/ok.svg" alt="" width="20" height="20">
+        </button>
+        <button type="button" id="footer-mosaic" class="footer-icon-btn" data-tool="mosaic" title="Mozaik" aria-label="Mozaik">
+          <img src="../images/icons/mosaic.svg" alt="" width="20" height="20">
+        </button>
+        <span class="footer-divider" role="presentation"></span>
+        <button type="button" id="footer-zoom" class="footer-icon-btn" title="Yakınlaştır / Uzaklaştır" aria-label="Yakınlaştır / Uzaklaştır">
+          <img src="../images/icons/zoom.svg" alt="" width="20" height="20">
+        </button>
+      </div>
+    </footer>
+
+    <div id="pencil-cursor" class="pencil-cursor hidden" aria-hidden="true"></div>
+    <div id="preview-context-menu" class="preview-context-menu hidden" role="menu" aria-label="Önizleme menüsü">
+      <button type="button" class="preview-context-item" data-action="save" role="menuitem"><span data-i18n="saveImageBtn">Resim olarak Kaydet</span></button>
+      <button type="button" class="preview-context-item" data-action="copy" role="menuitem"><span data-i18n="copyToClipboard">Panoya kopyala</span></button>
+      <button type="button" class="preview-context-item" data-action="print" role="menuitem"><span data-i18n="printBtn">Yazdır</span></button>
+    </div>
+  </div>
+  <script src="../languages/tr.js"></script>
+  <script src="../languages/en.js"></script>
+  <script src="../languages/es.js"></script>
+  <script src="../languages/fr.js"></script>
+  <script src="../languages/ar.js"></script>
+  <script src="../languages/pt.js"></script>
+  <script src="tools/draw-registry.js"></script>
+  <script src="tools/undo-redo.js"></script>
+  <script src="tools/size-slider.js"></script>
+  <script src="tools/border-radius.js"></script>
+  <script src="preview.js"></script>
+  <script src="tools/jpg-slider.js"></script>
+  <script src="tools/pencil.js"></script>
+  <script src="tools/eraser.js"></script>
+  <script src="tools/arrow.js"></script>
+  <script src="tools/mosaic.js"></script>
+  <script src="tools/color.js"></script>
+  <script src="tools/watermark.js"></script>
+  <script src="tools/zoom.js"></script>
+  <script src="tools/tool-buttons.js"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<!--
+  Popup penceresi: Eklenti simgesine tıklanınca açılır.
+  İçerik: Tam sayfa / Görünen / Seçili butonları, Ayarlar bölümü (format, gecikme, tema). Arayüz Türkçe.
+  data-i18n attribute'ları popup.js tarafından metinlerle doldurulur.
+-->
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>B Capture Shot</title>
+  <style>body{width:280px;margin:0;padding:0}</style>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body class="dark-mode">
+  <div class="container">
+    <header>
+      <img src="../images/logo/b-capture-shot.png" alt="B Capture Shot" class="logo" width="28" height="28">
+      <h1 id="app-title" data-i18n="appTitle">B Capture Shot</h1>
+    </header>
+    <nav class="menu">
+      <button type="button" id="capture-full" class="menu-btn">
+        <img src="../images/icons/tam-sayfa.svg" alt="" class="menu-btn-icon" width="16" height="16">
+        <span data-i18n="captureFull">Tam Sayfa Ekran Görüntüsünü Al</span>
+      </button>
+      <button type="button" id="capture-visible" class="menu-btn">
+        <img src="../images/icons/gorunen-sayfa.svg" alt="" class="menu-btn-icon" width="16" height="16">
+        <span data-i18n="captureVisible">Görünen Kısmın Ekran Görüntüsünü Al</span>
+      </button>
+      <button type="button" id="capture-selection" class="menu-btn">
+        <img src="../images/icons/secili-sayfa.svg" alt="" class="menu-btn-icon" width="16" height="16">
+        <span data-i18n="captureSelection">Seçili Ekran Görüntüsü Al</span>
+      </button>
+      <hr class="menu-sep">
+      <div class="settings-wrap">
+        <button type="button" id="open-settings" class="menu-btn menu-btn-secondary" aria-expanded="false" aria-controls="settings-panel">
+          <img src="../images/icons/settings.svg" alt="" class="menu-btn-icon" width="16" height="16">
+          <span data-i18n="settingsBtn">Ayarlar</span>
+          <span class="menu-btn-chevron" aria-hidden="true"></span>
+        </button>
+        <div id="settings-panel" class="settings-panel hidden" role="region" aria-label="Ayarlar">
+          <div class="options">
+            <label class="option-row">
+              <span data-i18n="formatLabel">Format</span>
+              <select id="setting-format" class="option-select">
+                <option value="png">PNG</option>
+                <option value="jpeg">JPEG</option>
+              </select>
+            </label>
+            <div id="setting-jpeg-quality-wrap" class="option-row option-row-quality jpeg-quality-hidden" role="region" aria-label="JPEG kalitesi">
+              <span data-i18n="qualityLabel">Kalite</span>
+              <input type="range" id="setting-jpeg-quality" class="option-quality-slider" min="1" max="100" value="92" step="1" aria-label="JPEG kalitesi">
+              <span id="setting-jpeg-quality-value" class="option-quality-value">92</span>
+            </div>
+            <label class="option-row">
+              <span data-i18n="fullPageDelayLabel">Tam sayfa gecikme (ms)</span>
+              <input type="number" id="setting-delay" class="option-number" min="100" max="500" step="50" value="200">
+            </label>
+            <label class="option-row">
+              <span data-i18n="themeColorLabel">Tema Rengi</span>
+              <select id="setting-theme" class="option-select">
+                <option value="dark" data-i18n="themeDark">Karanlık Tema</option>
+                <option value="light" data-i18n="themeLight">Aydınlık Tema</option>
+              </select>
+            </label>
+            <label class="option-row option-row-language">
+              <span data-i18n="languageLabel">Dil</span>
+              <div class="language-select-wrap">
+                <select id="setting-language" class="option-select language-select-native" aria-hidden="true" tabindex="-1">
+                  <option value="tr">Türkçe</option>
+                  <option value="en">English</option>
+                  <option value="es">Español</option>
+                  <option value="fr">Français</option>
+                  <option value="ar">العربية</option>
+                  <option value="pt">Português</option>
+                </select>
+                <button type="button" id="setting-language-trigger" class="language-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Dil seçin">
+                  <img id="setting-language-flag" src="../images/flags/tr.svg" alt="" class="language-flag" width="16" height="11">
+                  <span id="setting-language-label" class="language-label">Türkçe</span>
+                </button>
+                <div id="setting-language-dropdown" class="language-dropdown hidden" role="listbox" aria-label="Dil seçin">
+                  <!-- options filled by popup.js -->
+                </div>
+              </div>
+            </label>
+          </div>
+          <div class="settings-panel-actions">
+            <button type="button" id="settings-save" class="btn-settings-save" data-i18n="settingsSave">Kaydet</button>
+            <button type="button" id="settings-save-close" class="btn-settings-save-close" data-i18n="settingsSaveClose">Kaydet ve Kapat</button>
+          </div>
+        </div>
+      </div>
+    </nav>
+    <p id="status" class="status" aria-live="polite"></p>
+  </div>
+  <script src="../languages/tr.js"></script>
+  <script src="../languages/en.js"></script>
+  <script src="../languages/es.js"></script>
+  <script src="../languages/fr.js"></script>
+  <script src="../languages/ar.js"></script>
+  <script src="../languages/pt.js"></script>
+  <script src="popup.js" defer></script>
+</body>
+</html>
