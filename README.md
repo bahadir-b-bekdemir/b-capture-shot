@@ -10,6 +10,8 @@ Tarayıcı eklentisi ile ekran görüntüsü alın: **tam sayfa**, **görünen a
 
 ## Projeden görüntüler
 
+<div align="center">
+
 **Popup (eklenti penceresi)**
 
 ![Popup](images/project-images/popup.png)
@@ -17,6 +19,8 @@ Tarayıcı eklentisi ile ekran görüntüsü alın: **tam sayfa**, **görünen a
 **Önizleme sayfası**
 
 ![Önizleme](images/project-images/preview.png)
+
+</div>
 
 ---
 
